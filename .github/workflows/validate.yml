@@ -9,31 +9,16 @@ on:
 permissions:
   contents: read
 
+# Organization policy: only actions owned by energy-blackbox or made by GitHub,
+# pinned to a full commit SHA.
+
 jobs:
-  hassfest:
-    name: Home Assistant checks (hassfest)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: home-assistant/actions/hassfest@master
-
-  hacs:
-    name: HACS checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: hacs/action@main
-        with:
-          category: integration
-          # The icon ships in custom_components/solsidus/brand/ instead of the
-          # home-assistant/brands repository.
-          ignore: brands
-
   tests:
     name: Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
           cache: pip
