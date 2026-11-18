@@ -9,10 +9,30 @@ on:
 permissions:
   contents: read
 
-# Organization policy: only actions owned by energy-blackbox or made by GitHub,
-# pinned to a full commit SHA.
+# Organization policy: actions owned by energy-blackbox or made by GitHub, plus
+# the two Home Assistant checks below allowed by exact SHA; all pinned to a full
+# commit SHA. Bumping either check means updating the org allow list too.
 
 jobs:
+  hassfest:
+    name: Home Assistant checks (hassfest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.0.0
+      - uses: home-assistant/actions/hassfest@86d4564712fa02543c808e3a693dd04f9d3f8361 # master 2026-10-26
+
+  hacs:
+    name: HACS checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main 2026-06-08
+        with:
+          category: integration
+          # The icon ships in custom_components/solsidus/brand/ instead of the
+          # home-assistant/brands repository.
+          ignore: brands
+
+
   tests:
     name: Tests
     runs-on: ubuntu-latest
