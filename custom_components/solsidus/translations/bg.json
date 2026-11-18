@@ -1,0 +1,123 @@
+{
+  "config": {
+    "flow_title": "Solsidus ({host})",
+    "step": {
+      "user": {
+        "title": "Добавяне на кутия Solsidus",
+        "description": "Въведете адреса на кутията, например 192.168.0.124 или energy-blackbox.local.",
+        "data": {
+          "host": "Адрес"
+        },
+        "data_description": {
+          "host": "IP адрес или локално име на кутията."
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Добавяне на кутията Solsidus",
+        "description": "Да се добави ли кутията Solsidus на {host} в Home Assistant? Връзката е само за четене: Home Assistant вижда кутията, но не може да променя настройките ѝ."
+      }
+    },
+    "error": {
+      "cannot_connect": "Кутията не отговаря. Проверете дали е включена и в същата мрежа.",
+      "not_set_up": "Настройката на кутията не е завършена. Завършете я и опитайте отново."
+    },
+    "abort": {
+      "already_configured": "Тази кутия вече е добавена.",
+      "cannot_connect": "Кутията не отговаря. Проверете дали е включена и в същата мрежа.",
+      "not_set_up": "Настройката на кутията не е завършена. Завършете я и опитайте отново."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_level": {
+        "name": "Батерия"
+      },
+      "solar_power": {
+        "name": "Соларна мощност"
+      },
+      "home_power": {
+        "name": "Консумация на дома"
+      },
+      "grid_power": {
+        "name": "Мощност от мрежата"
+      },
+      "battery_power": {
+        "name": "Мощност на батерията"
+      },
+      "solar_energy": {
+        "name": "Соларна енергия"
+      },
+      "home_energy": {
+        "name": "Енергия за дома"
+      },
+      "grid_import_energy": {
+        "name": "Внос от мрежата"
+      },
+      "grid_export_energy": {
+        "name": "Износ към мрежата"
+      },
+      "battery_charge_energy": {
+        "name": "Заредена енергия"
+      },
+      "battery_discharge_energy": {
+        "name": "Разредена енергия"
+      },
+      "battery_temperature": {
+        "name": "Температура на батерията"
+      },
+      "battery_voltage": {
+        "name": "Напрежение на батерията"
+      },
+      "battery_current": {
+        "name": "Ток на батерията"
+      },
+      "active_charge_target": {
+        "name": "Текуща цел на зареждане"
+      },
+      "planned_charge_target": {
+        "name": "Планирана цел на зареждане"
+      },
+      "controller_state": {
+        "name": "Управление",
+        "state": {
+          "automatic": "Автоматично",
+          "fallback": "Резервен режим",
+          "blocked": "Изчакване",
+          "read_only": "Само четене",
+          "disabled": "Изключено"
+        }
+      },
+      "next_decision": {
+        "name": "Следващо решение"
+      },
+      "solar_forecast": {
+        "name": "Соларна прогноза"
+      },
+      "projected_saving": {
+        "name": "Очаквано спестяване"
+      }
+    },
+    "binary_sensor": {
+      "inverter_connected": {
+        "name": "Инвертор"
+      },
+      "inverter_fault": {
+        "name": "Повреда на инвертора"
+      },
+      "inverter_alarm": {
+        "name": "Аларма на инвертора"
+      },
+      "forecast_up_to_date": {
+        "name": "Актуална прогноза"
+      },
+      "cloud_connected": {
+        "name": "Облак"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Фърмуер"
+      }
+    }
+  }
+}

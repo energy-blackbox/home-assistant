@@ -1,0 +1,123 @@
+{
+  "config": {
+    "flow_title": "Solsidus ({host})",
+    "step": {
+      "user": {
+        "title": "Add a Solsidus box",
+        "description": "Enter the address of your box, for example 192.168.0.124 or energy-blackbox.local.",
+        "data": {
+          "host": "Address"
+        },
+        "data_description": {
+          "host": "IP address or local name of the box."
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Add the Solsidus box",
+        "description": "Add the Solsidus box at {host} to Home Assistant? It is read-only: Home Assistant can watch the box but cannot change its settings."
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the box. Check that it is on and on the same network.",
+      "not_set_up": "This box has not finished setup yet. Finish setup on the box first, then add it again."
+    },
+    "abort": {
+      "already_configured": "This box is already added.",
+      "cannot_connect": "Cannot reach the box. Check that it is on and on the same network.",
+      "not_set_up": "This box has not finished setup yet. Finish setup on the box first, then add it again."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_level": {
+        "name": "Battery"
+      },
+      "solar_power": {
+        "name": "Solar power"
+      },
+      "home_power": {
+        "name": "Home power"
+      },
+      "grid_power": {
+        "name": "Grid power"
+      },
+      "battery_power": {
+        "name": "Battery power"
+      },
+      "solar_energy": {
+        "name": "Solar energy"
+      },
+      "home_energy": {
+        "name": "Home energy"
+      },
+      "grid_import_energy": {
+        "name": "Grid import"
+      },
+      "grid_export_energy": {
+        "name": "Grid export"
+      },
+      "battery_charge_energy": {
+        "name": "Battery charged"
+      },
+      "battery_discharge_energy": {
+        "name": "Battery discharged"
+      },
+      "battery_temperature": {
+        "name": "Battery temperature"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "battery_current": {
+        "name": "Battery current"
+      },
+      "active_charge_target": {
+        "name": "Active charge target"
+      },
+      "planned_charge_target": {
+        "name": "Planned charge target"
+      },
+      "controller_state": {
+        "name": "Control",
+        "state": {
+          "automatic": "Automatic",
+          "fallback": "Fallback",
+          "blocked": "Waiting",
+          "read_only": "Read-only",
+          "disabled": "Off"
+        }
+      },
+      "next_decision": {
+        "name": "Next decision"
+      },
+      "solar_forecast": {
+        "name": "Solar forecast"
+      },
+      "projected_saving": {
+        "name": "Projected saving"
+      }
+    },
+    "binary_sensor": {
+      "inverter_connected": {
+        "name": "Inverter"
+      },
+      "inverter_fault": {
+        "name": "Inverter fault"
+      },
+      "inverter_alarm": {
+        "name": "Inverter alarm"
+      },
+      "forecast_up_to_date": {
+        "name": "Forecast up to date"
+      },
+      "cloud_connected": {
+        "name": "Cloud"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
+    }
+  }
+}

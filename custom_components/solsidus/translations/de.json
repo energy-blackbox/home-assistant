@@ -1,0 +1,123 @@
+{
+  "config": {
+    "flow_title": "Solsidus ({host})",
+    "step": {
+      "user": {
+        "title": "Solsidus-Box hinzufügen",
+        "description": "Geben Sie die Adresse Ihrer Box ein, zum Beispiel 192.168.0.124 oder energy-blackbox.local.",
+        "data": {
+          "host": "Adresse"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder lokaler Name der Box."
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Solsidus-Box hinzufügen",
+        "description": "Die Solsidus-Box unter {host} zu Home Assistant hinzufügen? Der Zugriff ist nur lesend: Home Assistant sieht die Box, kann aber keine Einstellungen ändern."
+      }
+    },
+    "error": {
+      "cannot_connect": "Die Box ist nicht erreichbar. Prüfen Sie, ob sie eingeschaltet und im selben Netzwerk ist.",
+      "not_set_up": "Die Einrichtung dieser Box ist noch nicht abgeschlossen. Schließen Sie sie zuerst ab und versuchen Sie es dann erneut."
+    },
+    "abort": {
+      "already_configured": "Diese Box ist bereits hinzugefügt.",
+      "cannot_connect": "Die Box ist nicht erreichbar. Prüfen Sie, ob sie eingeschaltet und im selben Netzwerk ist.",
+      "not_set_up": "Die Einrichtung dieser Box ist noch nicht abgeschlossen. Schließen Sie sie zuerst ab und versuchen Sie es dann erneut."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_level": {
+        "name": "Batterie"
+      },
+      "solar_power": {
+        "name": "Solarleistung"
+      },
+      "home_power": {
+        "name": "Hausverbrauch"
+      },
+      "grid_power": {
+        "name": "Netzleistung"
+      },
+      "battery_power": {
+        "name": "Batterieleistung"
+      },
+      "solar_energy": {
+        "name": "Solarenergie"
+      },
+      "home_energy": {
+        "name": "Hausenergie"
+      },
+      "grid_import_energy": {
+        "name": "Netzbezug"
+      },
+      "grid_export_energy": {
+        "name": "Netzeinspeisung"
+      },
+      "battery_charge_energy": {
+        "name": "Batterie geladen"
+      },
+      "battery_discharge_energy": {
+        "name": "Batterie entladen"
+      },
+      "battery_temperature": {
+        "name": "Batterietemperatur"
+      },
+      "battery_voltage": {
+        "name": "Batteriespannung"
+      },
+      "battery_current": {
+        "name": "Batteriestrom"
+      },
+      "active_charge_target": {
+        "name": "Aktives Ladeziel"
+      },
+      "planned_charge_target": {
+        "name": "Geplantes Ladeziel"
+      },
+      "controller_state": {
+        "name": "Steuerung",
+        "state": {
+          "automatic": "Automatisch",
+          "fallback": "Rückfallmodus",
+          "blocked": "Wartet",
+          "read_only": "Nur lesen",
+          "disabled": "Aus"
+        }
+      },
+      "next_decision": {
+        "name": "Nächste Entscheidung"
+      },
+      "solar_forecast": {
+        "name": "Solarprognose"
+      },
+      "projected_saving": {
+        "name": "Erwartete Ersparnis"
+      }
+    },
+    "binary_sensor": {
+      "inverter_connected": {
+        "name": "Wechselrichter"
+      },
+      "inverter_fault": {
+        "name": "Wechselrichterfehler"
+      },
+      "inverter_alarm": {
+        "name": "Wechselrichteralarm"
+      },
+      "forecast_up_to_date": {
+        "name": "Prognose aktuell"
+      },
+      "cloud_connected": {
+        "name": "Cloud"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
+    }
+  }
+}
