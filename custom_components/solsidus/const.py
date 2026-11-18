@@ -22,5 +22,9 @@ TELEMETRY_MAX_AGE_S = 300
 
 REQUEST_TIMEOUT_S = 15
 
+# A lifetime energy counter that drops is held at its last value; the drop is
+# accepted only after it has lasted this long (a real reset or replacement).
+COUNTER_DROP_HOLD_S = 600
+
 # Controller states reported by firmware (components/controller/runtime.c).
 CONTROLLER_STATES = ["automatic", "fallback", "blocked", "read_only", "disabled"]

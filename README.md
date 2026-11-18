@@ -17,10 +17,24 @@ Assistant can watch the box but cannot change its settings or the inverter.
 4. Open **Settings → Devices & services**. Your box appears under
    **Discovered**. Select **Add**.
 
-If the box is not discovered, select **Add integration → Solsidus** and enter
-its address (for example `192.168.0.124` or `energy-blackbox.local`).
-
 The box must have finished setup first.
+
+### Not discovered? Add it by address
+
+Discovery uses mDNS, which some networks block: Home Assistant in Docker
+without host networking, the box on a separate guest or IoT network, or some
+mesh routers.
+
+1. Find the box's IP address in your router's list of connected devices. Its
+   name starts with `energy-blackbox` (for example `energy-blackbox` or
+   `energy-blackbox-35B8`). Check it by opening `http://<that address>` in a
+   browser: the box's own page should appear.
+2. In Home Assistant select **Settings → Devices & services → Add integration →
+   Solsidus** and enter the address.
+3. Give the box a fixed IP address in your router (DHCP reservation), so Home
+   Assistant still finds it after a router restart.
+
+Home Assistant must be able to reach the box on port 80.
 
 ## What you get
 
@@ -44,6 +58,11 @@ The box must have finished setup first.
 Live values come from the box's one-minute record. If the box has no fresh
 reading, the entity shows as unavailable instead of an old number.
 
+If an energy counter briefly reads lower (for example 0 during an inverter
+hiccup), the last value is kept until it recovers, so the Energy dashboard does
+not count your lifetime total twice. A drop that lasts more than 10 minutes,
+such as a replaced inverter, is accepted.
+
 ### Energy dashboard
 
 Under **Settings → Dashboards → Energy** use:
@@ -57,3 +76,13 @@ Under **Settings → Dashboards → Energy** use:
 
 Home Assistant reads the box once a minute: one status read and the newest
 telemetry minute. Firmware details are read every 30 minutes.
+
+## Releases
+
+Maintainers release from **Actions → Release → Run workflow** with a version
+such as `0.1.0`. The workflow runs the checks and tests, creates the tag
+`v0.1.0` and publishes `solsidus.zip`, which HACS installs.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).

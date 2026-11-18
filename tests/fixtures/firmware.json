@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "running_version": "1.2.0",
+  "integration_flavor": "solarman_v5",
+  "channel": "stable",
+  "phase": "idle",
+  "reason": "up_to_date",
+  "target_version": "",
+  "target_flavor": "",
+  "downloaded_bytes": 0,
+  "total_bytes": 0,
+  "attempt": 0,
+  "install_now_requested": false,
+  "install_now_allowed": true
+}

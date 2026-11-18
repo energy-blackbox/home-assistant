@@ -16,6 +16,7 @@ import time
 from typing import Any
 
 from homeassistant.components.sensor import (
+    RestoreSensor,
     SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
@@ -30,10 +31,10 @@ from homeassistant.const import (
     UnitOfPower,
     UnitOfTemperature,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import CONTROLLER_STATES, TELEMETRY_MAX_AGE_S
+from .const import COUNTER_DROP_HOLD_S, CONTROLLER_STATES, TELEMETRY_MAX_AGE_S
 from .coordinator import SolsidusConfigEntry, SolsidusCoordinator, SolsidusData
 from .entity import SolsidusEntity
 
@@ -321,7 +322,12 @@ async def async_setup_entry(
 ) -> None:
     coordinator = entry.runtime_data
     entities: list[SensorEntity] = [
-        TelemetrySensor(coordinator, description) for description in TELEMETRY_SENSORS
+        (
+            CounterSensor
+            if description.state_class is SensorStateClass.TOTAL_INCREASING
+            else TelemetrySensor
+        )(coordinator, description)
+        for description in TELEMETRY_SENSORS
     ]
     entities += [StatusSensor(coordinator, description) for description in STATUS_SENSORS]
     async_add_entities(entities)
@@ -350,6 +356,64 @@ class TelemetrySensor(SolsidusEntity, SensorEntity):
     def native_value(self) -> float | None:
         point = self._point()
         return None if point is None else point.get(self.entity_description.field)
+
+
+class CounterSensor(TelemetrySensor, RestoreSensor):
+    """Lifetime energy counter that ignores short drops.
+
+    Home Assistant treats any decrease of a total_increasing sensor as a meter
+    reset; if the inverter briefly reports a low value (for example 0) and then
+    recovers, the Energy dashboard would count the whole lifetime total again.
+    A lower reading is therefore held back: the last accepted value is shown
+    until the counter recovers, and a drop is accepted only after it has lasted
+    COUNTER_DROP_HOLD_S (a real reset or inverter replacement).
+    """
+
+    def __init__(
+        self, coordinator: SolsidusCoordinator, description: TelemetrySensorDescription
+    ) -> None:
+        super().__init__(coordinator, description)
+        self._accepted: float | None = None
+        self._drop_since: int | None = None
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        # Survive Home Assistant restarts: a low first reading after a
+        # restart must not be accepted as the new baseline.
+        if (last := await self.async_get_last_sensor_data()) is not None:
+            try:
+                self._accepted = float(last.native_value)  # type: ignore[arg-type]
+            except (TypeError, ValueError):
+                self._accepted = None
+        self._accept_reading()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._accept_reading()
+        super()._handle_coordinator_update()
+
+    def _accept_reading(self) -> None:
+        point = self._point()
+        if point is None:
+            return
+        value = point.get(self.entity_description.field)
+        if value is None:
+            return
+        value = float(value)
+        point_time = int(point.get("time", 0))
+        if self._accepted is None or value >= self._accepted:
+            self._accepted = value
+            self._drop_since = None
+            return
+        if self._drop_since is None:
+            self._drop_since = point_time
+        elif point_time - self._drop_since >= COUNTER_DROP_HOLD_S:
+            self._accepted = value
+            self._drop_since = None
+
+    @property
+    def native_value(self) -> float | None:
+        return None if self._point() is None else self._accepted
 
 
 class StatusSensor(SolsidusEntity, SensorEntity):

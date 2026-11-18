@@ -1,0 +1,69 @@
+name: Release
+
+# Run from Actions -> Release -> Run workflow on main. Checks and tests run
+# first; then the tag v<version> and a GitHub release with solsidus.zip are
+# created. HACS installs that zip (hacs.json zip_release).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, for example 0.1.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/validate.yml
+
+  release:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check version
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must look like 0.1.0, got '$VERSION'"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::Tag v$VERSION already exists"
+            exit 1
+          fi
+
+      - name: Build solsidus.zip
+        run: |
+          python3 - <<'PY'
+          import json, os
+          path = "custom_components/solsidus/manifest.json"
+          manifest = json.load(open(path))
+          manifest["version"] = os.environ["VERSION"]
+          with open(path, "w") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+          PY
+          cp LICENSE NOTICE custom_components/solsidus/
+          cd custom_components/solsidus
+          zip -r -X "$GITHUB_WORKSPACE/solsidus.zip" . -x '__pycache__/*' '*.pyc'
+          unzip -l "$GITHUB_WORKSPACE/solsidus.zip"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" "$GITHUB_WORKSPACE/solsidus.zip" \
+            --target "$GITHUB_SHA" \
+            --title "v$VERSION" \
+            --generate-notes

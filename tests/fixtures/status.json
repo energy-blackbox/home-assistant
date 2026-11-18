@@ -1,0 +1,208 @@
+{
+  "device": {
+    "device_id": "01TESTDEVICE0000000000000A",
+    "certified": true,
+    "firmware_version": "1.2.0",
+    "uptime_s": 42711,
+    "free_heap_bytes": 8185844,
+    "storage_used_bytes": 1630208,
+    "storage_total_bytes": 3145728
+  },
+  "wifi": {
+    "state": "connected",
+    "ap_active": false,
+    "ssid": "home-wifi",
+    "ip": "192.168.1.50"
+  },
+  "time": {
+    "synced": true,
+    "trusted": true,
+    "last_sync_epoch_s": 1794982104
+  },
+  "inverter": {
+    "configured": true,
+    "online": true,
+    "read_only": false,
+    "identity_valid": true,
+    "manufacturer": "Deye",
+    "model": "SUN-12K-SG04LP3-EU",
+    "serial": "0000000000",
+    "profile_id": "deye_sg04lp3",
+    "profile_version": "1.2.0",
+    "protocol_abi": "solarman_modbus@1",
+    "reason": "",
+    "active_target_pct": 95,
+    "active_target_observed_at_epoch_s": 1794985164
+  },
+  "controller": {
+    "state": "blocked",
+    "reason": "awaiting_decision",
+    "has_plan": false,
+    "load_available": true,
+    "load_samples": 13,
+    "next_decision_epoch_s": 1795031700
+  },
+  "cloud": {
+    "state": "connected",
+    "configured": true,
+    "certified": true,
+    "network_ready": true,
+    "reason": "connected"
+  },
+  "config": {
+    "ready": true,
+    "active_generation": 33,
+    "active_manifest_id": "01TESTMANIFEST000000000000"
+  },
+  "forecast": {
+    "available": true,
+    "fresh": false,
+    "provider": "ecmwf_open_data",
+    "model": "ifs",
+    "tomorrow_pv_kwh": 7.7179999351501465,
+    "calibration": {
+      "schema": 1,
+      "method": "median_ratio_v1",
+      "effective_local_date": "2026-11-18",
+      "raw_pv_wh": 7718,
+      "calibrated_pv_wh": 7718,
+      "factor_milli": 1000,
+      "admissible_sample_count": 0,
+      "window_sample_count": 0,
+      "confidence": "learning"
+    },
+    "reason": "stale"
+  },
+  "health": {
+    "wifi_disconnects": 0,
+    "mqtt_disconnects": 8,
+    "inverter_poll_failures": 100,
+    "inverter_consecutive_poll_failures": 0,
+    "last_sample_age_s": 0
+  },
+  "last_decision": {
+    "inputs": {
+      "forecast_kwh": 7.7179999351501465,
+      "forecast_calibration": {
+        "schema": 1,
+        "method": "median_ratio_v1",
+        "effective_local_date": "2026-11-18",
+        "raw_pv_wh": 7718,
+        "calibrated_pv_wh": 7718,
+        "factor_milli": 1000,
+        "admissible_sample_count": 0,
+        "window_sample_count": 0,
+        "confidence": "learning"
+      },
+      "forecast_age_s": 4,
+      "safety_factor": 0.75,
+      "learned_load_kwh": 59.05785369873047,
+      "actual_day_load_kwh": 67.1999969482422,
+      "capacity_kwh": 46,
+      "reserve_pct": 20,
+      "storm_guard": {
+        "enabled": true,
+        "active": false,
+        "reason": "none",
+        "package_id": "warnings.test"
+      }
+    },
+    "decided_at": "2026-11-18T02:35:14+02:00",
+    "trigger": "scheduled",
+    "derived": {
+      "conservative_solar_kwh": 5.78849983215332,
+      "deficit_kwh": 53.269351959228516,
+      "raw_target_pct": 135.80294799804688
+    },
+    "target_pct": 95,
+    "clamped": true,
+    "fallback": false,
+    "guards": {
+      "control_enabled": true,
+      "inverter_online": true,
+      "battery_fault": false,
+      "battery_alarm": false,
+      "tou_mode_week": true,
+      "charge_intervals_covered": true,
+      "tou_rows_within_constraints": true,
+      "target_readable": true
+    },
+    "status": "applied",
+    "write": {
+      "attempted": false,
+      "verified": true,
+      "retries": 0,
+      "previous_pct": 95
+    },
+    "model": {
+      "load_forecaster": null
+    },
+    "managed_savings": {
+      "effective_date": "2026-11-19",
+      "availability": "available",
+      "method": "managed_savings_v3",
+      "currency": "EUR",
+      "confidence": "projected",
+      "total_managed_micros": 1119492,
+      "fixed_schedule_micros": 1119492,
+      "forecast_optimization_micros": 0,
+      "range_low_total_micros": 991696,
+      "range_high_total_micros": 1251539,
+      "tariff_revision": "01TESTTARIFF00000000000000",
+      "battery_model_source": "inverter"
+    },
+    "charge_window": {
+      "source": "tariff",
+      "start": "22:00",
+      "end": "06:00",
+      "season": "winter",
+      "available_minutes": 204,
+      "required_minutes": 132,
+      "charge_power_w": 5370,
+      "start_soc_pct": 77,
+      "reachable_target_pct": 95,
+      "shortfall_pct": 0,
+      "reason": "fits"
+    },
+    "tou_program": {
+      "constraints": {
+        "rows": 6,
+        "start_step_minutes": 5,
+        "rows_may_cross_midnight": false
+      },
+      "rows": [
+        {
+          "start": "00:00",
+          "target_pct": 95,
+          "grid_charge": true
+        },
+        {
+          "start": "06:00",
+          "target_pct": 30,
+          "grid_charge": false
+        },
+        {
+          "start": "10:00",
+          "target_pct": 30,
+          "grid_charge": false
+        },
+        {
+          "start": "14:00",
+          "target_pct": 30,
+          "grid_charge": false
+        },
+        {
+          "start": "18:00",
+          "target_pct": 30,
+          "grid_charge": false
+        },
+        {
+          "start": "22:00",
+          "target_pct": 95,
+          "grid_charge": true
+        }
+      ]
+    },
+    "explanation": "Rounded up to 95%, the configured maximum."
+  }
+}

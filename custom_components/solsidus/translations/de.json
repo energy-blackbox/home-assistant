@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Solsidus-Box hinzufügen",
-        "description": "Geben Sie die Adresse Ihrer Box ein, zum Beispiel 192.168.0.124 oder energy-blackbox.local.",
+        "description": "Geben Sie die Adresse Ihrer Box ein, zum Beispiel 192.168.1.50. Sie finden sie in der Geräteliste Ihres Routers; der Name beginnt mit energy-blackbox.",
         "data": {
           "host": "Adresse"
         },
