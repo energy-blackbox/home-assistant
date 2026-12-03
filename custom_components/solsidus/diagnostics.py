@@ -6,13 +6,16 @@ from dataclasses import asdict
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 
+from .const import CONF_SESSION
 from .coordinator import SolsidusConfigEntry
 
 TO_REDACT = {
     CONF_HOST,
+    CONF_PASSWORD,
+    CONF_SESSION,
     "device_id",
     "serial",
     "ssid",

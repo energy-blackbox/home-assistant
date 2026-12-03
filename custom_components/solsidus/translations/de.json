@@ -6,25 +6,45 @@
         "title": "Solsidus-Box hinzufügen",
         "description": "Geben Sie die Adresse Ihrer Box ein, zum Beispiel 192.168.1.50. Sie finden sie in der Geräteliste Ihres Routers; der Name beginnt mit energy-blackbox.",
         "data": {
-          "host": "Adresse"
+          "host": "Adresse",
+          "password": "Box-Passwort"
         },
         "data_description": {
-          "host": "IP-Adresse oder lokaler Name der Box."
+          "host": "IP-Adresse oder lokaler Name der Box.",
+          "password": "Das Passwort, das Sie auf der Seite der Box festgelegt haben. Nur für eine Box mit Firmware vor 1.9.0 ohne Passwort leer lassen."
         }
       },
       "zeroconf_confirm": {
         "title": "Solsidus-Box hinzufügen",
-        "description": "Die Solsidus-Box unter {host} zu Home Assistant hinzufügen? Der Zugriff ist nur lesend: Home Assistant sieht die Box, kann aber keine Einstellungen ändern."
+        "description": "Die Solsidus-Box unter {host} zu Home Assistant hinzufügen? Der Zugriff ist nur lesend: Home Assistant sieht die Box, kann aber keine Einstellungen ändern. Geben Sie das Box-Passwort ein, das Sie auf der Seite der Box festgelegt haben.",
+        "data": {
+          "password": "Box-Passwort"
+        },
+        "data_description": {
+          "password": "Das Passwort, das Sie auf der Seite der Box festgelegt haben. Nur für eine Box mit Firmware vor 1.9.0 ohne Passwort leer lassen."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Box-Passwort",
+        "description": "Geben Sie das Passwort der Box unter {host} ein, das Sie auf der eigenen Seite der Box festgelegt haben. Hat die Box noch kein Passwort, öffnen Sie {url} im Browser, legen Sie dort eines fest und geben Sie es dann hier ein.",
+        "data": {
+          "password": "Box-Passwort"
+        }
       }
     },
     "error": {
       "cannot_connect": "Die Box ist nicht erreichbar. Prüfen Sie, ob sie eingeschaltet und im selben Netzwerk ist.",
-      "not_set_up": "Die Einrichtung dieser Box ist noch nicht abgeschlossen. Schließen Sie sie zuerst ab und versuchen Sie es dann erneut."
+      "not_set_up": "Die Einrichtung dieser Box ist noch nicht abgeschlossen. Schließen Sie sie zuerst ab und versuchen Sie es dann erneut.",
+      "invalid_auth": "Falsches Passwort, oder die Box braucht eines. Geben Sie das Passwort ein, das Sie auf der Seite der Box festgelegt haben.",
+      "password_not_set": "Diese Box hat noch kein Passwort. Öffnen Sie die Seite der Box im Browser, legen Sie dort ein Passwort fest und geben Sie es dann hier ein.",
+      "locked_out": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut."
     },
     "abort": {
       "already_configured": "Diese Box ist bereits hinzugefügt.",
       "cannot_connect": "Die Box ist nicht erreichbar. Prüfen Sie, ob sie eingeschaltet und im selben Netzwerk ist.",
-      "not_set_up": "Die Einrichtung dieser Box ist noch nicht abgeschlossen. Schließen Sie sie zuerst ab und versuchen Sie es dann erneut."
+      "not_set_up": "Die Einrichtung dieser Box ist noch nicht abgeschlossen. Schließen Sie sie zuerst ab und versuchen Sie es dann erneut.",
+      "reauth_successful": "Das Passwort ist gespeichert. Home Assistant liest die Box wieder.",
+      "unique_id_mismatch": "Unter dieser Adresse ist eine andere Box."
     }
   },
   "entity": {

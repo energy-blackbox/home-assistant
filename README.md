@@ -15,9 +15,31 @@ Assistant can watch the box but cannot change its settings or the inverter.
    **Integration**.
 3. Find **Solsidus** in HACS, download it, and restart Home Assistant.
 4. Open **Settings → Devices & services**. Your box appears under
-   **Discovered**. Select **Add**.
+   **Discovered**. Select **Add** and enter the box password.
 
 The box must have finished setup first.
+
+### Box password
+
+From box firmware 1.9.0 the box asks for its password before it shows
+anything, also to Home Assistant. Enter the password you set on the box's own
+page when you add the box. Home Assistant keeps it with the integration's
+settings, signs in to the box and stays signed in; when the box ends the
+session, it signs in again on its own.
+
+- **Wrong password, or you changed it on the box:** Home Assistant stops
+  reading the box and shows **Reconfigure** under **Settings → Devices &
+  services**. Enter the current password there.
+- **The box has no password yet:** open `http://<box address>` in a browser,
+  set a password on the box's page, then enter it in Home Assistant.
+- **Too many wrong attempts:** the box refuses sign-in for a minute. Home
+  Assistant waits that minute before it tries again.
+- **Firmware older than 1.9.0:** the box answers without a password. You can
+  leave the password empty; enter it anyway if the box has one, so Home
+  Assistant keeps working after the box updates to 1.9.0.
+
+Use version 0.2.0 or later of this integration with box firmware 1.9.0.
+Version 0.1.0 cannot sign in and stops reading a box on 1.9.0.
 
 ### Not discovered? Add it by address
 
@@ -75,7 +97,8 @@ Under **Settings → Dashboards → Energy** use:
 ## Load on the box
 
 Home Assistant reads the box once a minute: one status read and the newest
-telemetry minute. Firmware details are read every 30 minutes.
+telemetry minute. Firmware details are read every 30 minutes. It signs in only
+when the box asks for a session, so it does not sign in on every read.
 
 ## Releases
 

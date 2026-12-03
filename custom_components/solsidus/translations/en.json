@@ -6,25 +6,45 @@
         "title": "Add a Solsidus box",
         "description": "Enter the address of your box, for example 192.168.1.50. You find it in your router's list of devices; its name starts with energy-blackbox.",
         "data": {
-          "host": "Address"
+          "host": "Address",
+          "password": "Box password"
         },
         "data_description": {
-          "host": "IP address or local name of the box."
+          "host": "IP address or local name of the box.",
+          "password": "The password you set on the box's page. Leave it empty only for a box on firmware older than 1.9.0 that has no password."
         }
       },
       "zeroconf_confirm": {
         "title": "Add the Solsidus box",
-        "description": "Add the Solsidus box at {host} to Home Assistant? It is read-only: Home Assistant can watch the box but cannot change its settings."
+        "description": "Add the Solsidus box at {host} to Home Assistant? It is read-only: Home Assistant can watch the box but cannot change its settings. Enter the box password, the one you set on the box's page.",
+        "data": {
+          "password": "Box password"
+        },
+        "data_description": {
+          "password": "The password you set on the box's page. Leave it empty only for a box on firmware older than 1.9.0 that has no password."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Box password",
+        "description": "Enter the password of the box at {host}, the one you set on the box's own page. If the box has no password yet, open {url} in a browser, set one there first, then enter it here.",
+        "data": {
+          "password": "Box password"
+        }
       }
     },
     "error": {
       "cannot_connect": "Cannot reach the box. Check that it is on and on the same network.",
-      "not_set_up": "This box has not finished setup yet. Finish setup on the box first, then add it again."
+      "not_set_up": "This box has not finished setup yet. Finish setup on the box first, then add it again.",
+      "invalid_auth": "Wrong password, or this box needs one. Enter the password you set on the box's page.",
+      "password_not_set": "This box has no password yet. Open the box's page in a browser, set a password there, then enter it here.",
+      "locked_out": "Too many attempts. Wait a minute and try again."
     },
     "abort": {
       "already_configured": "This box is already added.",
       "cannot_connect": "Cannot reach the box. Check that it is on and on the same network.",
-      "not_set_up": "This box has not finished setup yet. Finish setup on the box first, then add it again."
+      "not_set_up": "This box has not finished setup yet. Finish setup on the box first, then add it again.",
+      "reauth_successful": "The password is saved. Home Assistant reads the box again.",
+      "unique_id_mismatch": "This address belongs to a different box."
     }
   },
   "entity": {

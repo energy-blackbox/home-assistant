@@ -3,6 +3,11 @@
 from datetime import timedelta
 
 DOMAIN = "solsidus"
+
+# Config entry key for the box session cookie value (a secret, like the
+# password). Kept so a Home Assistant restart reuses the session instead of
+# signing in again: the box keeps only four sessions (ADR-0181).
+CONF_SESSION = "session"
 MANUFACTURER = "Solsidus"
 
 # One coordinator refresh reads /api/status (in-memory on the box) and the

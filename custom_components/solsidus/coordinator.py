@@ -8,10 +8,16 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import SolsidusClient, SolsidusError
-from .const import DOMAIN, FIRMWARE_EVERY_N_REFRESHES, SCAN_INTERVAL
+from .api import (
+    SolsidusAuthError,
+    SolsidusClient,
+    SolsidusError,
+    SolsidusPasswordNotSetError,
+)
+from .const import CONF_SESSION, DOMAIN, FIRMWARE_EVERY_N_REFRESHES, SCAN_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -49,6 +55,14 @@ class SolsidusCoordinator(DataUpdateCoordinator[SolsidusData]):
     async def _async_update_data(self) -> SolsidusData:
         try:
             status = await self.client.status()
+        except (SolsidusAuthError, SolsidusPasswordNotSetError) as err:
+            # Polling stops and Home Assistant asks the owner for the password.
+            if self.config_entry.data.get(CONF_SESSION):
+                self.hass.config_entries.async_update_entry(
+                    self.config_entry,
+                    data={**self.config_entry.data, CONF_SESSION: ""},
+                )
+            raise ConfigEntryAuthFailed(str(err)) from err
         except SolsidusError as err:
             raise UpdateFailed(str(err)) from err
 
