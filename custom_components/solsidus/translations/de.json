@@ -115,6 +115,90 @@
       },
       "projected_saving": {
         "name": "Erwartete Ersparnis"
+      },
+      "grid_voltage_l1": {
+        "name": "Netzspannung L1"
+      },
+      "grid_voltage_l2": {
+        "name": "Netzspannung L2"
+      },
+      "grid_voltage_l3": {
+        "name": "Netzspannung L3"
+      },
+      "grid_frequency": {
+        "name": "Netzfrequenz"
+      },
+      "inverter_temperature": {
+        "name": "Wechselrichtertemperatur"
+      },
+      "dc_transformer_temperature": {
+        "name": "DC-Transformator-Temperatur"
+      },
+      "inverter_state": {
+        "name": "Wechselrichterzustand",
+        "state": {
+          "standby": "Standby",
+          "self_check": "Selbsttest",
+          "normal": "Normal",
+          "alarm": "Alarm",
+          "fault": "Fehler"
+        }
+      },
+      "work_mode": {
+        "name": "Betriebsmodus",
+        "state": {
+          "selling_first": "Verkauf zuerst",
+          "zero_export_to_load": "Nulleinspeisung an Last",
+          "zero_export_to_ct": "Nulleinspeisung per CT"
+        }
+      },
+      "max_sell_power": {
+        "name": "Max. Verkaufsleistung"
+      },
+      "time_of_use": {
+        "name": "Zeitprogramm"
+      },
+      "program_2_source": {
+        "name": "Ladequelle Programm 2"
+      },
+      "battery_health": {
+        "name": "Batteriezustand"
+      },
+      "pack_health": {
+        "name": "Modul {pack} Zustand"
+      },
+      "pack_cell_spread": {
+        "name": "Modul {pack} Zellspreizung"
+      },
+      "pack_level": {
+        "name": "Modul {pack} Ladestand"
+      },
+      "pack_cycles": {
+        "name": "Modul {pack} Zyklen"
+      },
+      "pack_cell_min": {
+        "name": "Modul {pack} niedrigste Zelle"
+      },
+      "pack_cell_max": {
+        "name": "Modul {pack} höchste Zelle"
+      },
+      "pack_temperature": {
+        "name": "Modul {pack} Temperatur"
+      },
+      "pack_voltage": {
+        "name": "Modul {pack} Spannung"
+      },
+      "pack_current": {
+        "name": "Modul {pack} Strom"
+      },
+      "pv_power": {
+        "name": "PV{mppt} Leistung"
+      },
+      "pv_voltage": {
+        "name": "PV{mppt} Spannung"
+      },
+      "pv_current": {
+        "name": "PV{mppt} Strom"
       }
     },
     "binary_sensor": {
@@ -122,16 +206,31 @@
         "name": "Wechselrichter"
       },
       "inverter_fault": {
-        "name": "Wechselrichterfehler"
+        "name": "Batteriefehler"
       },
       "inverter_alarm": {
-        "name": "Wechselrichteralarm"
+        "name": "Batteriealarm"
       },
       "forecast_up_to_date": {
         "name": "Prognose aktuell"
       },
       "cloud_connected": {
         "name": "Cloud"
+      },
+      "grid_on": {
+        "name": "Netz"
+      },
+      "inverter_faults": {
+        "name": "Wechselrichterfehler"
+      },
+      "inverter_warnings": {
+        "name": "Wechselrichterwarnungen"
+      },
+      "zero_export": {
+        "name": "Nulleinspeisung"
+      },
+      "solar_sell": {
+        "name": "Solarverkauf"
       }
     },
     "update": {

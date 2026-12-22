@@ -39,6 +39,10 @@ class SolsidusLockedOutError(SolsidusError):
     """Too many sign-in attempts; the box refuses sign-in for a while."""
 
 
+class SolsidusNotSupportedError(SolsidusError):
+    """The box firmware does not have this endpoint (HTTP 404)."""
+
+
 async def _error_code(response: aiohttp.ClientResponse) -> str:
     """The machine code of a JSON error body, or an empty string."""
     try:
@@ -142,6 +146,8 @@ class SolsidusClient:
             return body
         if status == 403 and body in ("password_required", "password_setup_required"):
             raise SolsidusPasswordNotSetError("The box has no password yet")
+        if status == 404:
+            raise SolsidusNotSupportedError(f"{path} is not in this firmware")
         raise SolsidusError(f"{path} returned HTTP {status}")
 
     async def identity(self) -> dict[str, Any]:
@@ -175,4 +181,22 @@ class SolsidusClient:
         data = await self._get("/api/firmware")
         if not isinstance(data, dict):
             raise SolsidusError("/api/firmware: unexpected body")
+        return data
+
+    async def inverter_live(self) -> dict[str, Any]:
+        """GET /api/inverter/live (firmware 1.12.2): what the box last read.
+
+        Built on the box from in-memory copies; it never reads the inverter.
+        Any value may be null.
+        """
+        data = await self._get("/api/inverter/live")
+        if not isinstance(data, dict):
+            raise SolsidusError("/api/inverter/live: unexpected body")
+        return data
+
+    async def pv_live(self) -> dict[str, Any]:
+        """GET /api/pv/live (firmware 1.5.0): newest reading of each MPPT."""
+        data = await self._get("/api/pv/live")
+        if not isinstance(data, dict) or not isinstance(data.get("mppt"), list):
+            raise SolsidusError("/api/pv/live: unexpected body")
         return data

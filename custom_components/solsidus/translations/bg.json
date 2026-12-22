@@ -115,6 +115,90 @@
       },
       "projected_saving": {
         "name": "Очаквано спестяване"
+      },
+      "grid_voltage_l1": {
+        "name": "Напрежение на мрежата L1"
+      },
+      "grid_voltage_l2": {
+        "name": "Напрежение на мрежата L2"
+      },
+      "grid_voltage_l3": {
+        "name": "Напрежение на мрежата L3"
+      },
+      "grid_frequency": {
+        "name": "Честота на мрежата"
+      },
+      "inverter_temperature": {
+        "name": "Температура на инвертора"
+      },
+      "dc_transformer_temperature": {
+        "name": "Температура на DC трансформатора"
+      },
+      "inverter_state": {
+        "name": "Състояние на инвертора",
+        "state": {
+          "standby": "В готовност",
+          "self_check": "Самопроверка",
+          "normal": "Нормална работа",
+          "alarm": "Аларма",
+          "fault": "Повреда"
+        }
+      },
+      "work_mode": {
+        "name": "Работен режим",
+        "state": {
+          "selling_first": "Първо продажба",
+          "zero_export_to_load": "Нулев износ към товара",
+          "zero_export_to_ct": "Нулев износ по CT"
+        }
+      },
+      "max_sell_power": {
+        "name": "Макс. мощност за продажба"
+      },
+      "time_of_use": {
+        "name": "Програми по часове"
+      },
+      "program_2_source": {
+        "name": "Източник на зареждане в програма 2"
+      },
+      "battery_health": {
+        "name": "Здраве на батерията"
+      },
+      "pack_health": {
+        "name": "Модул {pack} здраве"
+      },
+      "pack_cell_spread": {
+        "name": "Модул {pack} разлика между клетките"
+      },
+      "pack_level": {
+        "name": "Модул {pack} заряд"
+      },
+      "pack_cycles": {
+        "name": "Модул {pack} цикли"
+      },
+      "pack_cell_min": {
+        "name": "Модул {pack} най-ниска клетка"
+      },
+      "pack_cell_max": {
+        "name": "Модул {pack} най-висока клетка"
+      },
+      "pack_temperature": {
+        "name": "Модул {pack} температура"
+      },
+      "pack_voltage": {
+        "name": "Модул {pack} напрежение"
+      },
+      "pack_current": {
+        "name": "Модул {pack} ток"
+      },
+      "pv_power": {
+        "name": "PV{mppt} мощност"
+      },
+      "pv_voltage": {
+        "name": "PV{mppt} напрежение"
+      },
+      "pv_current": {
+        "name": "PV{mppt} ток"
       }
     },
     "binary_sensor": {
@@ -122,16 +206,31 @@
         "name": "Инвертор"
       },
       "inverter_fault": {
-        "name": "Повреда на инвертора"
+        "name": "Повреда на батерията"
       },
       "inverter_alarm": {
-        "name": "Аларма на инвертора"
+        "name": "Аларма на батерията"
       },
       "forecast_up_to_date": {
         "name": "Актуална прогноза"
       },
       "cloud_connected": {
         "name": "Облак"
+      },
+      "grid_on": {
+        "name": "Мрежа"
+      },
+      "inverter_faults": {
+        "name": "Повреди на инвертора"
+      },
+      "inverter_warnings": {
+        "name": "Предупреждения на инвертора"
+      },
+      "zero_export": {
+        "name": "Нулев износ"
+      },
+      "solar_sell": {
+        "name": "Продажба на соларна енергия"
       }
     },
     "update": {

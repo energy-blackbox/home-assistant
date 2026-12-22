@@ -35,7 +35,8 @@ class FakeBox:
         self.logins = 0
         self.locked = False
         aioclient_mock.clear_requests()
-        for path in ("status", "firmware", "telemetry", "identity"):
+        # inverter/live and pv/live answer 404, like firmware before 1.5.0.
+        for path in ("status", "firmware", "telemetry", "identity", "inverter/live", "pv/live"):
             aioclient_mock.get(f"http://{HOST}/api/{path}", side_effect=self._read)
         aioclient_mock.post(f"http://{HOST}/api/auth/login", side_effect=self._login)
 

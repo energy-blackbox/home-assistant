@@ -5,6 +5,10 @@ Live values come from the newest one-minute telemetry point (GET
 valid and the point is fresh; otherwise the entity is unavailable, never a
 stale or invented number. Sign conventions follow the telemetry dictionary:
 grid power is positive when importing, battery power is positive when charging.
+
+Grid voltage, temperatures, inverter state, settings and battery packs come
+from GET /api/inverter/live (firmware 1.12.2), PV per MPPT from GET
+/api/pv/live (1.5.0); see live.py. They are added once the box reports them.
 """
 
 from __future__ import annotations
@@ -12,6 +16,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, UTC
+from functools import cache
+import re
 import time
 from typing import Any
 
@@ -25,18 +31,21 @@ from homeassistant.components.sensor import (
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
+    Platform,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfEnergy,
+    UnitOfFrequency,
     UnitOfPower,
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from . import live
 from .const import COUNTER_DROP_HOLD_S, CONTROLLER_STATES, TELEMETRY_MAX_AGE_S
 from .coordinator import SolsidusConfigEntry, SolsidusCoordinator, SolsidusData
-from .entity import SolsidusEntity
+from .entity import Candidate, SolsidusEntity, async_add_when_reported
 
 # Telemetry valid_mask bits (ebb-firmware ebb_telemetry_store.h).
 VALID_PV_W = 1 << 0
@@ -315,6 +324,285 @@ STATUS_SENSORS: tuple[StatusSensorDescription, ...] = (
 )
 
 
+# Run states and work modes named by the firmware for Deye profiles.
+RUN_STATES = ["standby", "self_check", "normal", "alarm", "fault"]
+WORK_MODES = ["selling_first", "zero_export_to_load", "zero_export_to_ct"]
+
+
+def _named(name: str, field: str, options: list[str]) -> Callable[[SolsidusData], Any]:
+    def read(data: SolsidusData) -> str | None:
+        found = live.value(data, name, field)
+        return found if found in options else None
+
+    return read
+
+
+def _tou_attrs(data: SolsidusData) -> dict[str, Any]:
+    table = live.section(data, "tou_program") or {}
+    return {"program": table.get("rows"), "source": table.get("source")}
+
+
+LIVE_SENSORS: tuple[StatusSensorDescription, ...] = (
+    *(
+        StatusSensorDescription(
+            key=f"grid_voltage_{phase}",
+            translation_key=f"grid_voltage_{phase}",
+            device_class=SensorDeviceClass.VOLTAGE,
+            native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+            value_fn=lambda d, field=f"v_{phase}": live.value(d, "grid", field),
+        )
+        for phase in ("l1", "l2", "l3")
+    ),
+    StatusSensorDescription(
+        key="grid_frequency",
+        translation_key="grid_frequency",
+        device_class=SensorDeviceClass.FREQUENCY,
+        native_unit_of_measurement=UnitOfFrequency.HERTZ,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        value_fn=lambda d: live.value(d, "grid", "hz"),
+    ),
+    StatusSensorDescription(
+        key="inverter_temperature",
+        translation_key="inverter_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: live.value(d, "temperatures", "inverter_c"),
+    ),
+    StatusSensorDescription(
+        key="dc_transformer_temperature",
+        translation_key="dc_transformer_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: live.value(d, "temperatures", "dc_transformer_c"),
+    ),
+    StatusSensorDescription(
+        key="inverter_state",
+        translation_key="inverter_state",
+        device_class=SensorDeviceClass.ENUM,
+        options=RUN_STATES,
+        value_fn=_named("status", "run_state_name", RUN_STATES),
+        attrs_fn=lambda d: {"code": live.value(d, "status", "run_state")},
+    ),
+    StatusSensorDescription(
+        key="work_mode",
+        translation_key="work_mode",
+        device_class=SensorDeviceClass.ENUM,
+        options=WORK_MODES,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_named("settings", "work_mode_name", WORK_MODES),
+    ),
+    StatusSensorDescription(
+        key="max_sell_power",
+        translation_key="max_sell_power",
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: live.value(d, "settings", "max_sell_w"),
+    ),
+    StatusSensorDescription(
+        key="time_of_use",
+        translation_key="time_of_use",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: live.value(d, "settings", "tou_mode"),
+        attrs_fn=_tou_attrs,
+    ),
+    StatusSensorDescription(
+        key="program_2_source",
+        translation_key="program_2_source",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: live.value(d, "settings", "prog2_source"),
+    ),
+    StatusSensorDescription(
+        key="battery_health",
+        translation_key="battery_health",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: live.value(d, "battery", "soh_pct"),
+        attrs_fn=lambda d: {
+            "packs": live.value(d, "battery", "pack_count"),
+            "observed_at": _observed_at(live.value(d, "battery", "observed_at_epoch_s")),
+        },
+    ),
+)
+
+
+def _observed_at(epoch: Any) -> str | None:
+    if not isinstance(epoch, (int, float)):
+        return None
+    return datetime.fromtimestamp(epoch, UTC).isoformat()
+
+
+# Per battery pack: field -> (description fields, value from the pack).
+PACK_FIELDS: dict[str, tuple[dict[str, Any], Callable[[dict[str, Any]], Any]]] = {
+    "health": (
+        {
+            "native_unit_of_measurement": PERCENTAGE,
+            "entity_registry_enabled_default": True,
+            "entity_category": None,
+        },
+        lambda p: p.get("soh_pct"),
+    ),
+    "cell_spread": (
+        {
+            "device_class": SensorDeviceClass.VOLTAGE,
+            "native_unit_of_measurement": UnitOfElectricPotential.MILLIVOLT,
+            "entity_registry_enabled_default": True,
+            "entity_category": None,
+        },
+        live.cell_spread,
+    ),
+    "level": (
+        {"device_class": SensorDeviceClass.BATTERY, "native_unit_of_measurement": PERCENTAGE},
+        lambda p: p.get("soc_pct"),
+    ),
+    "cycles": ({"state_class": SensorStateClass.TOTAL_INCREASING}, lambda p: p.get("cycles")),
+    "cell_min": (
+        {
+            "device_class": SensorDeviceClass.VOLTAGE,
+            "native_unit_of_measurement": UnitOfElectricPotential.MILLIVOLT,
+        },
+        lambda p: p.get("cell_min_mv"),
+    ),
+    "cell_max": (
+        {
+            "device_class": SensorDeviceClass.VOLTAGE,
+            "native_unit_of_measurement": UnitOfElectricPotential.MILLIVOLT,
+        },
+        lambda p: p.get("cell_max_mv"),
+    ),
+    "temperature": (
+        {
+            "device_class": SensorDeviceClass.TEMPERATURE,
+            "native_unit_of_measurement": UnitOfTemperature.CELSIUS,
+        },
+        lambda p: p.get("temperature_c"),
+    ),
+    "voltage": (
+        {
+            "device_class": SensorDeviceClass.VOLTAGE,
+            "native_unit_of_measurement": UnitOfElectricPotential.VOLT,
+            "suggested_display_precision": 2,
+        },
+        lambda p: p.get("voltage_v"),
+    ),
+    "current": (
+        {
+            "device_class": SensorDeviceClass.CURRENT,
+            "native_unit_of_measurement": UnitOfElectricCurrent.AMPERE,
+            "suggested_display_precision": 1,
+        },
+        lambda p: p.get("current_a"),
+    ),
+}
+PACK_KEY = re.compile(r"pack_(\d+)_(\d+)_[a-z_]+")
+
+
+@cache
+def _pack_sensor(pack_id: tuple[int, int], field: str) -> StatusSensorDescription:
+    """Sensor for one value of one pack.
+
+    Health and cell spread are enabled; the rest are disabled diagnostics.
+
+    The pack read runs about once a day, so these values are a daily snapshot,
+    not a live reading: the observed_at attribute says when.
+    """
+    extra, read = PACK_FIELDS[field]
+    options = {
+        "state_class": SensorStateClass.MEASUREMENT,
+        "entity_registry_enabled_default": False,
+        "entity_category": EntityCategory.DIAGNOSTIC,
+    } | extra
+
+    def value(data: SolsidusData) -> Any:
+        item = live.pack(data, pack_id)
+        return None if item is None else read(item)
+
+    return StatusSensorDescription(
+        key=f"pack_{pack_id[0]}_{pack_id[1]}_{field}",
+        translation_key=f"pack_{field}",
+        translation_placeholders={"pack": live.pack_label(pack_id)},
+        value_fn=value,
+        attrs_fn=lambda d: {
+            "observed_at": _observed_at(live.value(d, "battery", "observed_at_epoch_s"))
+        },
+        **options,
+    )
+
+
+# Per MPPT (GET /api/pv/live): field -> (description fields, JSON field).
+MPPT_FIELDS: dict[str, tuple[dict[str, Any], str]] = {
+    "power": (
+        {"device_class": SensorDeviceClass.POWER, "native_unit_of_measurement": UnitOfPower.WATT},
+        "w",
+    ),
+    "voltage": (
+        {
+            "device_class": SensorDeviceClass.VOLTAGE,
+            "native_unit_of_measurement": UnitOfElectricPotential.VOLT,
+            "suggested_display_precision": 1,
+        },
+        "v",
+    ),
+    "current": (
+        {
+            "device_class": SensorDeviceClass.CURRENT,
+            "native_unit_of_measurement": UnitOfElectricCurrent.AMPERE,
+            "suggested_display_precision": 1,
+            "entity_registry_enabled_default": False,
+        },
+        "a",
+    ),
+}
+MPPT_KEY = re.compile(r"pv(\d+)_(power|voltage|current)")
+
+
+@cache
+def _mppt_sensor(number: int, field: str) -> StatusSensorDescription:
+    extra, json_field = MPPT_FIELDS[field]
+
+    def value(data: SolsidusData) -> Any:
+        item = live.mppt(data, number)
+        return None if item is None else item.get(json_field)
+
+    return StatusSensorDescription(
+        key=f"pv{number}_{field}",
+        translation_key=f"pv_{field}",
+        translation_placeholders={"mppt": str(number)},
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=value,
+        **extra,
+    )
+
+
+def _live_candidates(
+    coordinator: SolsidusCoordinator,
+) -> Callable[[SolsidusData, set[str]], list[Candidate]]:
+    def candidates(data: SolsidusData, known: set[str]) -> list[Candidate]:
+        descriptions = list(LIVE_SENSORS)
+        packs = set(live.pack_ids(data))
+        packs |= {(int(m[1]), int(m[2])) for k in known if (m := PACK_KEY.fullmatch(k))}
+        descriptions += [_pack_sensor(p, f) for p in sorted(packs) for f in PACK_FIELDS]
+        mppts = set(live.mppt_numbers(data))
+        mppts |= {int(m[1]) for k in known if (m := MPPT_KEY.fullmatch(k))}
+        descriptions += [_mppt_sensor(n, f) for n in sorted(mppts) for f in MPPT_FIELDS]
+        return [
+            (
+                d.key,
+                d.value_fn(data) is not None,
+                lambda d=d: LiveSensor(coordinator, d),
+            )
+            for d in descriptions
+        ]
+
+    return candidates
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: SolsidusConfigEntry,
@@ -331,6 +619,9 @@ async def async_setup_entry(
     ]
     entities += [StatusSensor(coordinator, description) for description in STATUS_SENSORS]
     async_add_entities(entities)
+    async_add_when_reported(
+        hass, entry, Platform.SENSOR, async_add_entities, _live_candidates(coordinator)
+    )
 
 
 class TelemetrySensor(SolsidusEntity, SensorEntity):
@@ -440,3 +731,11 @@ class StatusSensor(SolsidusEntity, SensorEntity):
         if self.entity_description.attrs_fn is None:
             return None
         return self.entity_description.attrs_fn(self.coordinator.data)
+
+
+class LiveSensor(StatusSensor):
+    """A value from the live views; unavailable while the box does not report it."""
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.native_value is not None

@@ -31,5 +31,28 @@ REQUEST_TIMEOUT_S = 15
 # accepted only after it has lasted this long (a real reset or replacement).
 COUNTER_DROP_HOLD_S = 600
 
+# Firmware 1.12.2 serves GET /api/inverter/live and 1.5.0 GET /api/pv/live.
+# Older firmware answers 404: the endpoint is then not read again until the
+# box reports another firmware version or this long has passed.
+UNSUPPORTED_RECHECK_S = 1800
+
+# A section of /api/inverter/live older than this is shown as unavailable.
+# The box polls the grid every 30 s, faults, settings and temperatures every
+# 60-300 s, and reads the battery packs about once a day.
+LIVE_MAX_AGE_S = {
+    "grid": 300,
+    "temperatures": 900,
+    "status": 900,
+    "settings": 900,
+    "tou_program": 900,
+    "battery": 2 * 86400,
+}
+
+# A /api/pv/live sample older than this is shown as unavailable.
+PV_LIVE_MAX_AGE_S = 300
+
+# The grid is on when any phase the inverter reports is above this voltage.
+GRID_ON_MIN_V = 100.0
+
 # Controller states reported by firmware (components/controller/runtime.c).
 CONTROLLER_STATES = ["automatic", "fallback", "blocked", "read_only", "disabled"]

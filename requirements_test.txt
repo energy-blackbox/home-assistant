@@ -1,1 +1,4 @@
 pytest-homeassistant-custom-component==0.13.375
+# The Home Assistant release above pins habluetooth 7.1.2; a newer one breaks
+# the test plugin's Bluetooth fixtures (no habluetooth.util.recover_adapter).
+habluetooth==7.1.2
