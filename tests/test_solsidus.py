@@ -2,6 +2,7 @@
 
 import copy
 import dataclasses
+from datetime import UTC, datetime
 from ipaddress import ip_address
 import json
 from pathlib import Path
@@ -17,6 +18,8 @@ HOST = "192.168.1.50"
 STATUS = json.loads((FIXTURES / "status.json").read_text())
 FIRMWARE = json.loads((FIXTURES / "firmware.json").read_text())
 TELEMETRY = json.loads((FIXTURES / "telemetry.json").read_text())
+INVERTER_LIVE = json.loads((FIXTURES / "inverter_live.json").read_text())
+PV_LIVE = json.loads((FIXTURES / "pv_live.json").read_text())
 DEVICE_ID = STATUS["device"]["device_id"]
 
 ZEROCONF = ZeroconfServiceInfo(
@@ -30,8 +33,19 @@ ZEROCONF = ZeroconfServiceInfo(
 )
 
 
-def mock_box(aioclient_mock, host=HOST, status=STATUS, age_s=60, **point):
-    """Serve the fixtures; the newest telemetry point is age_s old."""
+def mock_box(
+    aioclient_mock,
+    host=HOST,
+    status=STATUS,
+    age_s=60,
+    inverter_live=INVERTER_LIVE,
+    pv_live=PV_LIVE,
+    **point,
+):
+    """Serve the fixtures; the newest telemetry point is age_s old.
+
+    inverter_live or pv_live None answers 404, like firmware without it.
+    """
     aioclient_mock.clear_requests()
     telemetry = copy.deepcopy(TELEMETRY)
     newest = telemetry["points"][-1]
@@ -40,6 +54,13 @@ def mock_box(aioclient_mock, host=HOST, status=STATUS, age_s=60, **point):
     aioclient_mock.get(f"http://{host}/api/status", json=status)
     aioclient_mock.get(f"http://{host}/api/firmware", json=FIRMWARE)
     aioclient_mock.get(f"http://{host}/api/telemetry", json=telemetry)
+    not_found = {"status": 404, "json": {"error": "not_found"}}
+    if pv_live is not None:
+        pv_live = copy.deepcopy(pv_live)
+        pv_live["ts"] = datetime.fromtimestamp(time.time() - 20, UTC).isoformat()
+    for path, body in (("inverter/live", inverter_live), ("pv/live", pv_live)):
+        answer = not_found if body is None else {"json": body}
+        aioclient_mock.get(f"http://{host}/api/{path}", **answer)
 
 
 async def add_by_address(hass):
@@ -70,8 +91,11 @@ async def test_discovery_adds_box_with_entities(hass, aioclient_mock):
     entities = [
         e for e in er.async_get(hass).entities.values() if e.config_entry_id == entry.entry_id
     ]
-    assert len(entities) == 26
-    for entity in entities:
+    # 26 from status and telemetry, 32 from the live views (one pack, two MPPTs).
+    assert len(entities) == 58
+    enabled = [e for e in entities if not e.disabled]
+    assert len(enabled) == 49
+    for entity in enabled:
         state = hass.states.get(entity.entity_id)
         assert state is not None and state.state not in ("unavailable", "unknown"), entity.entity_id
 

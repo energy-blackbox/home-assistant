@@ -115,6 +115,90 @@
       },
       "projected_saving": {
         "name": "Projected saving"
+      },
+      "grid_voltage_l1": {
+        "name": "Grid voltage L1"
+      },
+      "grid_voltage_l2": {
+        "name": "Grid voltage L2"
+      },
+      "grid_voltage_l3": {
+        "name": "Grid voltage L3"
+      },
+      "grid_frequency": {
+        "name": "Grid frequency"
+      },
+      "inverter_temperature": {
+        "name": "Inverter temperature"
+      },
+      "dc_transformer_temperature": {
+        "name": "DC transformer temperature"
+      },
+      "inverter_state": {
+        "name": "Inverter state",
+        "state": {
+          "standby": "Standby",
+          "self_check": "Self-check",
+          "normal": "Normal",
+          "alarm": "Alarm",
+          "fault": "Fault"
+        }
+      },
+      "work_mode": {
+        "name": "Work mode",
+        "state": {
+          "selling_first": "Selling first",
+          "zero_export_to_load": "Zero export to load",
+          "zero_export_to_ct": "Zero export to CT"
+        }
+      },
+      "max_sell_power": {
+        "name": "Max sell power"
+      },
+      "time_of_use": {
+        "name": "Time of use"
+      },
+      "program_2_source": {
+        "name": "Program 2 charge source"
+      },
+      "battery_health": {
+        "name": "Battery health"
+      },
+      "pack_health": {
+        "name": "Pack {pack} health"
+      },
+      "pack_cell_spread": {
+        "name": "Pack {pack} cell spread"
+      },
+      "pack_level": {
+        "name": "Pack {pack} charge"
+      },
+      "pack_cycles": {
+        "name": "Pack {pack} cycles"
+      },
+      "pack_cell_min": {
+        "name": "Pack {pack} lowest cell"
+      },
+      "pack_cell_max": {
+        "name": "Pack {pack} highest cell"
+      },
+      "pack_temperature": {
+        "name": "Pack {pack} temperature"
+      },
+      "pack_voltage": {
+        "name": "Pack {pack} voltage"
+      },
+      "pack_current": {
+        "name": "Pack {pack} current"
+      },
+      "pv_power": {
+        "name": "PV{mppt} power"
+      },
+      "pv_voltage": {
+        "name": "PV{mppt} voltage"
+      },
+      "pv_current": {
+        "name": "PV{mppt} current"
       }
     },
     "binary_sensor": {
@@ -122,16 +206,31 @@
         "name": "Inverter"
       },
       "inverter_fault": {
-        "name": "Inverter fault"
+        "name": "Battery fault"
       },
       "inverter_alarm": {
-        "name": "Inverter alarm"
+        "name": "Battery alarm"
       },
       "forecast_up_to_date": {
         "name": "Forecast up to date"
       },
       "cloud_connected": {
         "name": "Cloud"
+      },
+      "grid_on": {
+        "name": "Grid"
+      },
+      "inverter_faults": {
+        "name": "Inverter faults"
+      },
+      "inverter_warnings": {
+        "name": "Inverter warnings"
+      },
+      "zero_export": {
+        "name": "Zero export"
+      },
+      "solar_sell": {
+        "name": "Solar sell"
       }
     },
     "update": {
