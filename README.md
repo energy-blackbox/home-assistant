@@ -120,6 +120,48 @@ read about once a day, so the pack values are a daily snapshot, not a live
 reading; the `observed_at` attribute says when. Fault, warning and state
 names are for Deye inverters; other brands show the raw values.
 
+**See when someone changes the inverter settings.** This automation sends a
+notification with the old and new value when the work mode, Zero export, Max
+sell power or the Time of use program changes; paste it under **Settings →
+Automations & scenes → Create automation → ⋮ → Edit in YAML**.
+
+```yaml
+alias: Inverter settings changed
+triggers:
+  - trigger: state
+    id: setting
+    entity_id:
+      - sensor.solsidus_work_mode
+      - binary_sensor.solsidus_zero_export
+      - sensor.solsidus_max_sell_power
+      - sensor.solsidus_time_of_use
+    not_from: [unavailable, unknown]
+    not_to: [unavailable, unknown]
+  - trigger: state
+    id: program
+    entity_id: sensor.solsidus_time_of_use
+    attribute: program
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none and trigger.to_state is not none
+         and trigger.from_state.state not in ['unavailable', 'unknown']
+         and trigger.to_state.state not in ['unavailable', 'unknown'] }}
+actions:
+  - action: notify.notify
+    data:
+      title: Inverter setting changed
+      message: >-
+        {{ trigger.to_state.name }}:
+        {% if trigger.id == 'program' %}{{ trigger.from_state.attributes.program }}
+        → {{ trigger.to_state.attributes.program }}
+        {% else %}{{ trigger.from_state.state }} → {{ trigger.to_state.state }}{% endif %}
+```
+
+It needs the updated Deye three-phase inverter profiles that roll out after
+firmware 1.12.2. Changes from or to unavailable are ignored, so a restart or
+an offline inverter sends nothing.
+
 If an energy counter briefly reads lower (for example 0 during an inverter
 hiccup), the last value is kept until it recovers, so the Energy dashboard does
 not count your lifetime total twice. A drop that lasts more than 10 minutes,
